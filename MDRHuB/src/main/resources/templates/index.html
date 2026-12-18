@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<title>MDRHuB | Login</title>
+
+	<style>
+		* {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #10172f, #172c55, #35215c);
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* Background 3D circles */
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(2px);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .circle.one {
+            width: 250px;
+            height: 250px;
+            background: linear-gradient(135deg, #00dbde, #667eea);
+            top: 8%;
+            left: 10%;
+        }
+
+        .circle.two {
+            width: 180px;
+            height: 180px;
+            background: linear-gradient(135deg, #ff758c, #ff7eb3);
+            bottom: 10%;
+            right: 12%;
+            animation-delay: 2s;
+        }
+
+        .circle.three {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #f6d365, #fda085);
+            bottom: 15%;
+            left: 20%;
+            animation-delay: 1s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-25px) rotate(15deg);
+            }
+        }
+
+        /* Main login card */
+        .login-container {
+            position: relative;
+            z-index: 2;
+            width: 420px;
+            padding: 45px 40px;
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 25px;
+            backdrop-filter: blur(20px);
+            box-shadow:
+                0 25px 60px rgba(0, 0, 0, 0.4),
+                inset 0 1px 1px rgba(255, 255, 255, 0.2);
+            transform: rotateY(-5deg);
+            transition: 0.5s ease;
+        }
+
+        .login-container:hover {
+            transform: rotateY(0deg) translateY(-5px);
+            box-shadow: 0 35px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: white;
+            text-shadow: 0 5px 20px rgba(0, 219, 222, 0.6);
+        }
+
+        .tagline {
+            text-align: center;
+            color: #c8d5ff;
+            margin-top: 10px;
+            margin-bottom: 35px;
+            font-size: 15px;
+        }
+
+        h2 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 22px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #e5eaff;
+            margin-bottom: 9px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            outline: none;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .input-group input::placeholder {
+            color: #bdc9e9;
+        }
+
+        .input-group input:focus {
+            border-color: #00dbde;
+            box-shadow: 0 0 15px rgba(0, 219, 222, 0.4);
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #00dbde, #667eea);
+            color: white;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 219, 222, 0.3);
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px rgba(0, 219, 222, 0.45);
+        }
+
+        .links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 10px;
+        }
+
+        .links a {
+            color: #d5e3ff;
+            text-decoration: none;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+
+        .links a:hover {
+            color: #00dbde;
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            color: #aab9df;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                width: 90%;
+                padding: 35px 25px;
+                transform: none;
+            }
+
+            .logo {
+                font-size: 35px;
+            }
+
+            .circle.one {
+                width: 150px;
+                height: 150px;
+            }
+
+            .circle.two {
+                width: 120px;
+                height: 120px;
+            }
+        }
+	</style>
+</head>
+
+<body>
+
+<div class="circle one"></div>
+<div class="circle two"></div>
+<div class="circle three"></div>
+
+<div class="login-container">
+
+	<h1 class="logo">MDRHuB</h1>
+
+	<p class="tagline">
+		Connect. Share. Inspire.
+	</p>
+
+	<h2>Welcome Back!</h2>
+
+	<form action="/login" method="post">
+
+		<div class="input-group">
+			<label for="username">USERNAME</label>
+			<input
+					type="text"
+					id="username"
+					name="username"
+					placeholder="Enter your username"
+					required>
+		</div>
+
+		<div class="input-group">
+			<label for="password">PASSWORD</label>
+			<input
+					type="password"
+					id="password"
+					name="password"
+					placeholder="Enter your password"
+					required>
+		</div>
+
+		<button type="submit" class="login-btn">
+			LOGIN
+		</button>
+
+	</form>
+
+	<div class="links">
+		<a href="/openResetPassword">Forgot Password?</a>
+		<a href="/openSignUp">Create Account</a>
+	</div>
+
+	<div class="footer">
+		© 2026 MDRHuB. All Rights Reserved.
+	</div>
+
+</div>
+
+</body>
+</html>

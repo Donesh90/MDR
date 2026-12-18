@@ -1,0 +1,679 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | MDRHuB</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            color: #f8fafc;
+            background:
+                radial-gradient(circle at 15% 10%, #263b70 0, transparent 35%),
+                radial-gradient(circle at 90% 80%, #512b70 0, transparent 35%),
+                linear-gradient(135deg, #080d1c, #111a32, #101024);
+            background-attachment: fixed;
+        }
+
+        /* NAVIGATION */
+
+        nav {
+            width: 94%;
+            margin: 20px auto;
+            padding: 17px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 18px;
+            backdrop-filter: blur(18px);
+            box-shadow: 0 10px 35px rgba(0,0,0,0.25);
+        }
+
+        nav span {
+            font-size: 21px;
+            font-weight: 800;
+            color: #8bd3ff;
+            margin-right: auto;
+        }
+
+        nav a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 14px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        nav a i {
+            margin-right: 6px;
+            color: #8bd3ff;
+        }
+
+        nav a:hover {
+            background: linear-gradient(135deg, #2563eb, #9333ea);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(79,70,229,0.35);
+        }
+
+        nav a:hover i {
+            color: white;
+        }
+
+        /* PROFILE HEADER */
+
+        .profile-header {
+            width: 90%;
+            max-width: 1100px;
+            margin: 35px auto 0;
+            position: relative;
+            text-align: center;
+            padding-bottom: 25px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 25px;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .cover-photo {
+            height: 220px;
+            background:
+                linear-gradient(120deg, rgba(37,99,235,0.85),
+                rgba(147,51,234,0.85)),
+                linear-gradient(45deg, #1e3a8a, #581c87);
+            position: relative;
+        }
+
+        .cover-photo::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,0.25), transparent 30%),
+                radial-gradient(circle at 80% 70%, rgba(255,255,255,0.2), transparent 30%);
+        }
+
+        .profile-picture {
+            width: 150px;
+            height: 150px;
+            margin: -75px auto 15px;
+            position: relative;
+            z-index: 2;
+            border-radius: 50%;
+            padding: 6px;
+            background: linear-gradient(135deg, #38bdf8, #a855f7, #ec4899);
+            box-shadow: 0 0 30px rgba(96,165,250,0.45);
+        }
+
+        .profile-picture img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #111827;
+            background: #1e293b;
+        }
+
+        .username h1 {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #7dd3fc, #c4b5fd, #f0abfc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .username::after {
+            content: "MDRHuB Member";
+            display: block;
+            margin-top: 7px;
+            color: #94a3b8;
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* PROFILE INFORMATION */
+
+        .profile-content {
+            width: 90%;
+            max-width: 1100px;
+            margin: 25px auto;
+        }
+
+        .profile-info {
+            padding: 30px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.13);
+            border-radius: 22px;
+            backdrop-filter: blur(18px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+
+        .profile-info ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .profile-info li {
+            padding: 16px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 13px;
+            color: #cbd5e1;
+            font-size: 14px;
+            transition: 0.3s;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-info li:hover {
+            background: rgba(59,130,246,0.16);
+            transform: translateY(-3px);
+            border-color: rgba(96,165,250,0.4);
+        }
+
+        .profile-info li i {
+            color: #60a5fa;
+            font-size: 17px;
+            margin-right: 9px;
+        }
+
+        .profile-info li span {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* SOCIAL LINKS */
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .social-links p {
+            padding: 12px 22px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            transition: 0.3s;
+        }
+
+        .social-links p:hover {
+            transform: translateY(-4px);
+            background: linear-gradient(135deg, #2563eb, #9333ea);
+        }
+
+        .social-links i {
+            margin-right: 8px;
+            color: #93c5fd;
+        }
+
+        .social-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* POSTS SECTION */
+
+        .posts-container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 35px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 25px;
+        }
+
+        .post-card {
+            overflow: hidden;
+            border-radius: 22px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.14);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            transition: 0.35s;
+        }
+
+        .post-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 22px 45px rgba(37,99,235,0.2);
+            border-color: rgba(96,165,250,0.4);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 17px;
+        }
+
+        .profile-pic {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            padding: 2px;
+            background: linear-gradient(135deg, #38bdf8, #a855f7);
+        }
+
+        .profile-pic img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #172033;
+            background: #334155;
+        }
+
+        .post-header .username {
+            color: #e0f2fe;
+            font-weight: 700;
+        }
+
+        .post-image {
+            width: 100%;
+            height: 280px;
+            background: rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .post-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.4s;
+        }
+
+        .post-card:hover .post-image img {
+            transform: scale(1.04);
+        }
+
+        .caption {
+            padding: 18px 18px 8px;
+            color: #e2e8f0;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .likes {
+            padding: 8px 18px 15px;
+            color: #fda4af;
+            font-size: 14px;
+        }
+
+        .likes strong {
+            color: #fb7185;
+        }
+
+        /* LIKE BUTTON */
+
+        .like-form {
+            padding: 0 18px 15px;
+        }
+
+        .like-form input[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #ec4899, #e11d48);
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .like-form input[type="submit"]:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(225,29,72,0.35);
+        }
+
+        /* COMMENT FORM */
+
+        .comment-form {
+            padding: 0 18px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            min-height: 75px;
+            resize: vertical;
+            padding: 12px;
+            border-radius: 11px;
+            border: 1px solid rgba(255,255,255,0.15);
+            outline: none;
+            background: rgba(15,23,42,0.7);
+            color: white;
+            font-size: 14px;
+        }
+
+        .comment-form textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .comment-form textarea:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 12px rgba(96,165,250,0.2);
+        }
+
+        .comment-form input[type="submit"] {
+            padding: 11px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .comment-form input[type="submit"]:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(79,70,229,0.35);
+        }
+
+        /* COMMENTS */
+
+        .comments-section {
+            margin: 0 18px 20px;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(15,23,42,0.55);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .comments-section h4 {
+            color: #93c5fd;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .comments-section ul {
+            list-style: none;
+        }
+
+        .comments-section li {
+            padding: 9px 11px;
+            margin-bottom: 7px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.06);
+            color: #cbd5e1;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .comments-section li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 700px) {
+            nav {
+                justify-content: center;
+                padding: 15px;
+            }
+
+            nav span {
+                width: 100%;
+                text-align: center;
+            }
+
+            nav a {
+                font-size: 12px;
+                padding: 8px;
+            }
+
+            .cover-photo {
+                height: 160px;
+            }
+
+            .profile-picture {
+                width: 125px;
+                height: 125px;
+                margin-top: -62px;
+            }
+
+            .username h1 {
+                font-size: 25px;
+            }
+
+            .profile-info {
+                padding: 18px;
+            }
+
+            .profile-info ul {
+                grid-template-columns: 1fr;
+            }
+
+            .social-links {
+                flex-direction: column;
+            }
+
+            .posts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navigation Bar -->
+<nav>
+    <span th:text="${session.username}"></span>
+
+    <a href="/goHome">
+        <i class="fas fa-home"></i> News Feed
+    </a>
+
+    <a href="/openCreatePost">
+        <i class="fas fa-plus-circle"></i> Create Post
+    </a>
+
+    <a href="/openMyProfile">
+        <i class="fas fa-user-circle"></i> My Profile
+    </a>
+
+    <a href="/features"><i class="fas fa-compass"></i> Explore</a>
+    <a href="/logout">
+        <i class="fas fa-sign-out-alt"></i> LOG OUT
+    </a>
+</nav>
+
+<!-- Profile Header -->
+<div class="profile-header">
+
+    <div class="cover-photo"></div>
+
+    <div class="profile-picture">
+        <img th:if="${user.photoBase64}"
+             th:src="${user.photoBase64}"
+             alt="Profile Photo" />
+    </div>
+
+    <div class="username">
+        <h1 th:text="${user.username}"></h1>
+        <p class="muted" style="margin-top:12px;color:#b7c5df"><span th:text="${followerCount}">0</span> Followers &nbsp; · &nbsp; <span th:text="${followingCount}">0</span> Following</p>
+    </div>
+
+</div>
+
+<!-- Profile Information -->
+<div class="profile-content">
+
+    <div class="profile-info">
+
+        <ul>
+            <li>
+                <i class="fas fa-calendar-alt"></i>
+                Date of Birth:
+                <span th:text="${user.dob}"></span>
+            </li>
+
+            <li>
+                <i class="fas fa-venus-mars"></i>
+                Gender:
+                <span th:text="${user.gender}"></span>
+            </li>
+
+            <li>
+                <i class="fas fa-map-marker-alt"></i>
+                City:
+                <span th:text="${user.city}"></span>
+            </li>
+
+            <li>
+                <i class="fas fa-graduation-cap"></i>
+                College:
+                <span th:text="${user.college}"></span>
+            </li>
+
+            <li>
+                <i class="fas fa-info-circle"></i>
+                Bio:
+                <span th:text="${user.bio}"></span>
+            </li>
+        </ul>
+
+        <!-- Social Links -->
+        <div class="social-links">
+
+            <p>
+                <i class="fab fa-linkedin"></i>
+                <a th:href="${user.linkedIn}" target="_blank">
+                    LinkedIn
+                </a>
+            </p>
+
+            <p>
+                <i class="fab fa-github"></i>
+                <a th:href="${user.gitHub}" target="_blank">
+                    GitHub
+                </a>
+            </p>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- User Posts -->
+<div class="posts-container">
+
+        <span th:each="post : ${myPosts}">
+
+            <div class="post-card">
+
+                <!-- Post Header -->
+                <div class="post-header">
+
+                    <div class="profile-pic">
+                        <img th:if="${post.user.photoBase64}"
+                             th:src="${post.user.photoBase64}"
+                             alt="User Photo" />
+                    </div>
+
+                    <span class="username"
+                          th:text="${post.user.username}">
+                        Unknown
+                    </span>
+
+                </div>
+
+                <!-- Post Image -->
+                <div class="post-image">
+                    <img th:if="${post.photoBase64}"
+                         th:src="${post.photoBase64}"
+                         alt="Post Photo" />
+                </div>
+
+                <!-- Caption -->
+                <p class="caption">
+                    <span th:text="${post.caption}"></span>
+                </p>
+
+                <!-- Likes -->
+                <p class="likes">
+                    <strong> <i class="fas fa-heart"></i> Likes:</strong>
+                    <span th:text="${post.likes}"></span>
+                </p>
+
+                <!-- Like Form -->
+                <form action="/likePost" method="post" class="like-form">
+
+                    <input type="hidden" name="id" th:value="${post.id}">
+
+                    <input type="submit" value="♥  LIKE POST">
+
+                </form>
+
+                <!-- Comment Form -->
+                <form action="/addComment" method="post" class="comment-form">
+
+                    <input type="hidden" name="id" th:value="${post.id}">
+
+                    <textarea name="comment"
+                              placeholder="Write your thoughts..."
+                              required></textarea>
+
+                    <input type="submit" value="Post Comment">
+
+                </form>
+
+                <!-- Comments Section -->
+                <div class="comments-section">
+
+                    <h4>
+                        <i class="fas fa-comments"></i>
+                        Comments
+                    </h4>
+
+                    <ul>
+                        <li th:each="comment : ${post.comments}">
+                            <span th:text="${comment}"></span>
+                        </li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </span>
+
+</div>
+
+</body>
+</html>

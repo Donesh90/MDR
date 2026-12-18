@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MDRHuB | Create Post</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #141e46, #243b75, #6a5acd);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(2px);
+            z-index: -1;
+            animation: float 7s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        body::before {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #ff8a65, #ff4d9d);
+            top: 15%;
+            left: 5%;
+            opacity: 0.6;
+        }
+
+        body::after {
+            width: 350px;
+            height: 350px;
+            background: linear-gradient(135deg, #00d4ff, #7b61ff);
+            bottom: 5%;
+            right: 5%;
+            opacity: 0.5;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-30px) rotate(15deg);
+            }
+        }
+
+        nav {
+            width: 100%;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.10);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #ffae8b;
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: #ffae8b;
+            transform: translateY(-3px);
+        }
+
+        nav i {
+            margin-right: 6px;
+        }
+
+        .username {
+            color: #ffd0b9;
+            font-weight: 600;
+        }
+
+        .main-container {
+            min-height: calc(100vh - 80px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+        }
+
+        .post-card {
+            width: 100%;
+            max-width: 650px;
+            padding: 45px;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.13);
+            backdrop-filter: blur(22px);
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow:
+                0 25px 60px rgba(0,0,0,0.35),
+                inset 0 1px 1px rgba(255,255,255,0.3);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .post-card:hover {
+            transform: translateY(-8px);
+            box-shadow:
+                0 35px 70px rgba(0,0,0,0.4),
+                inset 0 1px 1px rgba(255,255,255,0.3);
+        }
+
+        .card-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 22px;
+            font-size: 30px;
+            color: white;
+            background: linear-gradient(135deg, #ff9966, #ff5e8a);
+            box-shadow: 0 12px 25px rgba(255,94,138,0.4);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #e0e3ff;
+            margin-bottom: 35px;
+            font-size: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 160px;
+            padding: 18px;
+            resize: vertical;
+            color: white;
+            font-size: 16px;
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 15px;
+            outline: none;
+            transition: 0.3s;
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        textarea::placeholder {
+            color: #d0d4ed;
+        }
+
+        textarea:focus {
+            border-color: #ffae8b;
+            box-shadow: 0 0 15px rgba(255,174,139,0.3);
+        }
+
+        .upload-box {
+            display: block;
+            padding: 25px;
+            text-align: center;
+            border: 2px dashed rgba(255,255,255,0.45);
+            border-radius: 15px;
+            background: rgba(255,255,255,0.07);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .upload-box:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: #ffae8b;
+            transform: scale(1.02);
+        }
+
+        .upload-box i {
+            display: block;
+            font-size: 35px;
+            margin-bottom: 12px;
+            color: #ffae8b;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        #fileName {
+            display: block;
+            margin-top: 12px;
+            color: #ffd0b9;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        #preview {
+            display: none;
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            margin-top: 18px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .error-message {
+            display: none;
+            color: #ffb3b3;
+            background: rgba(255, 0, 0, 0.12);
+            border: 1px solid rgba(255, 120, 120, 0.4);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .post-button {
+            width: 100%;
+            padding: 17px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #ff9966, #ff5e8a);
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255,94,138,0.35);
+            transition: all 0.3s ease;
+        }
+
+        .post-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 35px rgba(255,94,138,0.5);
+        }
+
+        .post-button:active {
+            transform: scale(0.97);
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 25px;
+            color: #d5d9f5;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            nav {
+                justify-content: center;
+            }
+
+            .nav-links {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .post-card {
+                padding: 28px 20px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">
+        <i class="fas fa-book-open"></i>
+        MDR<span>HuB</span>
+    </div>
+
+    <div class="nav-links">
+
+        <span class="username">
+            <i class="fas fa-user-circle"></i>
+            <span th:text="${session.username}">User</span>
+        </span>
+
+        <a href="/goHome">
+            <i class="fas fa-home"></i> News Feed
+        </a>
+
+        <a href="/openCreatePost">
+            <i class="fas fa-plus-circle"></i> Create Post
+        </a>
+
+        <a href="/openMyProfile">
+            <i class="fas fa-user-circle"></i> My Profile
+        </a>
+
+        <a href="/logout">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+
+    </div>
+</nav>
+
+<div class="main-container">
+
+    <div class="post-card">
+
+        <div class="card-icon">
+            <i class="fas fa-pen-nib"></i>
+        </div>
+
+        <h1>Create Your Post</h1>
+
+        <p class="subtitle">
+            Share your thoughts, memories and moments with MDRHuB!
+        </p>
+
+        <div id="errorMessage" class="error-message"></div>
+
+        <form id="postForm"
+              action="/createPost"
+              method="post"
+              enctype="multipart/form-data">
+
+            <div class="form-group">
+
+                <label for="caption">
+                    <i class="fas fa-comment-dots"></i>
+                    What's on your mind?
+                </label>
+
+                <textarea
+                        id="caption"
+                        name="caption"
+                        placeholder="Write something amazing..."
+                        maxlength="2000"
+                        required></textarea>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    <i class="fas fa-image"></i>
+                    Add a Photo
+                </label>
+
+                <label for="photo" class="upload-box">
+
+                    <i class="fas fa-cloud-upload-alt"></i>
+
+                    <strong>Click here to upload an image</strong>
+
+                    <span id="fileName">
+                        JPG, PNG, GIF or WEBP (Maximum 20 MB)
+                    </span>
+
+                </label>
+
+                <input
+                        type="file"
+                        id="photo"
+                        name="photo"
+                        accept="image/jpeg,image/png,image/gif,image/webp">
+
+                <img id="preview" alt="Selected image preview">
+
+            </div>
+
+            <button type="submit" class="post-button">
+                <i class="fas fa-paper-plane"></i>
+                SHARE POST
+            </button>
+
+        </form>
+
+        <p class="footer-text">
+            <i class="fas fa-heart"></i>
+            Made with love by MDRHuB
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+    const photoInput = document.getElementById("photo");
+    const fileName = document.getElementById("fileName");
+    const preview = document.getElementById("preview");
+    const errorMessage = document.getElementById("errorMessage");
+    const postForm = document.getElementById("postForm");
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp"
+    ];
+
+    const maxSize = 20 * 1024 * 1024;
+
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.style.display = "block";
+    }
+
+    function clearError() {
+        errorMessage.textContent = "";
+        errorMessage.style.display = "none";
+    }
+
+    photoInput.addEventListener("change", function() {
+
+        clearError();
+
+        const file = this.files[0];
+
+        if (!file) {
+            fileName.textContent =
+                "JPG, PNG, GIF or WEBP (Maximum 20 MB)";
+            preview.style.display = "none";
+            preview.removeAttribute("src");
+            return;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+            showError("Please select a JPG, PNG, GIF or WEBP image.");
+            this.value = "";
+            fileName.textContent = "No image selected";
+            preview.style.display = "none";
+            return;
+        }
+
+        if (file.size > maxSize) {
+            showError("Image size must not exceed 20 MB.");
+            this.value = "";
+            fileName.textContent = "No image selected";
+            preview.style.display = "none";
+            return;
+        }
+
+        fileName.textContent = "Selected: " + file.name;
+
+        const reader = new FileReader();
+
+        reader.onload = function(event) {
+            preview.src = event.target.result;
+            preview.style.display = "block";
+        };
+
+        reader.readAsDataURL(file);
+    });
+
+    postForm.addEventListener("submit", function(event) {
+
+        clearError();
+
+        const file = photoInput.files[0];
+
+        if (file && !allowedTypes.includes(file.type)) {
+            event.preventDefault();
+            showError("Please select a valid image.");
+            return;
+        }
+
+        if (file && file.size > maxSize) {
+            event.preventDefault();
+            showError("Image size must not exceed 20 MB.");
+        }
+    });
+</script>
+
+</body>
+</html>

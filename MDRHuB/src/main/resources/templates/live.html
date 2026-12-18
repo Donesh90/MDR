@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MDRHuB | Live</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f8fafc;font-family:Arial,sans-serif}header{padding:18px 5%;background:#151c33;display:flex;justify-content:space-between}a{color:#c4b5fd;text-decoration:none}.container{max-width:1100px;margin:30px auto;padding:20px}.panel{background:#151c33;border:1px solid #303957;border-radius:14px;padding:20px;margin-bottom:20px}input,select{padding:12px;border-radius:8px;border:1px solid #394563;background:#0d1428;color:white;margin:5px}button{padding:12px 18px;border:0;border-radius:8px;background:#7c3aed;color:white;cursor:pointer;margin:5px}.rooms a{display:block;padding:12px;border-top:1px solid #303957}#videoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:16px}video{width:100%;background:#000;border-radius:12px;max-height:65vh}small{color:#aab4c8}
+</style>
+</head>
+<body>
+<header><strong>MDRHuB Live</strong><a href="/goHome">Home</a></header>
+<div class="container">
+<section class="panel">
+<h2>Start a Live</h2>
+<input id="title" maxlength="120" placeholder="Live title">
+<select id="visibility"><option value="PUBLIC">Public Live</option><option value="PRIVATE">Private Group Live</option></select>
+<button id="create">Create Live Room</button>
+<p><small>For private rooms, invite members by username after creating the room.</small></p>
+</section>
+<section class="panel">
+<h2>Public Live Rooms</h2>
+<div class="rooms" th:if="${!#lists.isEmpty(publicRooms)}">
+<a th:each="r:${publicRooms}" th:href="@{/live(room=${r.roomName})}" th:text="${r.title + ' — hosted by ' + r.hostUsername}"></a>
+</div>
+<p th:if="${#lists.isEmpty(publicRooms)}">No public live rooms right now.</p>
+</section>
+<section class="panel" id="roomPanel" style="display:none">
+<h2 id="roomTitle">Live Room</h2>
+<div id="videoGrid"></div>
+<div id="controls"><button id="camera">Camera / Mic</button><button id="leave">Leave Live</button></div>
+<p id="status"><small>Connecting...</small></p>
+</section>
+</div>
+<script type="module">
+import {Room,RoomEvent,createLocalTracks} from 'https://cdn.jsdelivr.net/npm/livekit-client@2.9.6/+esm';
+let room=null, activeRoom=null;
+const params=new URLSearchParams(location.search);
+async function api(url,options={}){const r=await fetch(url,{...options,headers:{'Content-Type':'application/x-www-form-urlencoded',...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||'Request failed');return data;}
+function attachTrack(track,participant){const el=track.attach();el.autoplay=true;if(track.kind==='video')el.playsInline=true;document.getElementById('videoGrid').appendChild(el);}
+async function join(roomName){const info=await api('/api/live/rooms/'+encodeURIComponent(roomName)+'/token',{method:'POST'});activeRoom=roomName;room=new Room();room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>attachTrack(track,participant));room.on(RoomEvent.Disconnected,()=>{document.getElementById('status').textContent='Disconnected';});await room.connect(info.serverUrl,info.token);document.getElementById('roomPanel').style.display='block';document.getElementById('roomTitle').textContent='Live: '+roomName;document.getElementById('status').textContent='Connected';if(info.canPublish){const tracks=await createLocalTracks({audio:true,video:true});for(const track of tracks){await room.localParticipant.publishTrack(track);attachTrack(track,room.localParticipant);}}}
+document.getElementById('create').onclick=async()=>{try{const body=new URLSearchParams({title:document.getElementById('title').value,visibility:document.getElementById('visibility').value});const created=await api('/api/live/rooms',{method:'POST',body});history.replaceState({},'', '/live?room='+encodeURIComponent(created.roomName));
+if(created.visibility==='PRIVATE'){
+ const invitees=prompt('Enter invited MDRHuB usernames separated by commas (leave blank to invite later):');
+ if(invitees){for(const name of invitees.split(',').map(x=>x.trim()).filter(Boolean)){
+  await api('/api/live/rooms/'+encodeURIComponent(created.roomName)+'/invite',{method:'POST',body:new URLSearchParams({username:name})});
+ }}
+}
+await join(created.roomName);}catch(e){alert(e.message);}};
+document.getElementById('camera').onclick=async()=>{if(!room)return;try{await room.localParticipant.setCameraEnabled(true);await room.localParticipant.setMicrophoneEnabled(true);}catch(e){alert('Camera or microphone permission failed: '+e.message);}};
+document.getElementById('leave').onclick=async()=>{if(room)await room.disconnect();if(activeRoom){try{await api('/api/live/rooms/'+encodeURIComponent(activeRoom)+'/end',{method:'POST'});}catch(e){}}location.href='/live';};
+if(params.get('room')){join(params.get('room')).catch(e=>alert(e.message));}
+</script>
+</body></html>

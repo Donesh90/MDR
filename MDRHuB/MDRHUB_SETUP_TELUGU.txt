@@ -1,0 +1,62 @@
+MDRHuB - Setup Guide
+====================
+
+1. Requirements
+- Java 17
+- Maven (or use mvnw.cmd)
+- MySQL
+- A LiveKit Cloud project OR a self-hosted LiveKit server
+
+2. Database
+The existing application.properties keeps the supplied local MySQL settings:
+  database: MDRHuB
+  username: root
+  password: root
+
+Change these values to your local MySQL credentials before running if needed.
+Hibernate uses ddl-auto=update. Back up the database before running schema updates.
+
+3. Run the Spring Boot application
+From this project folder:
+  Windows: mvnw.cmd spring-boot:run
+  Or open pom.xml in IntelliJ and run com.mdrhub.MDRHuBApplication.
+
+4. LiveKit configuration
+Set these environment variables before starting Spring Boot:
+  LIVEKIT_URL=wss://YOUR_PROJECT.livekit.cloud
+  LIVEKIT_API_KEY=your_api_key
+  LIVEKIT_API_SECRET=your_api_secret
+
+Never put the LiveKit API secret in JavaScript, HTML, or a public repository.
+The backend issues short-lived room-scoped JWTs after checking the MDRHuB login session.
+Public rooms allow authenticated users to join as viewers; the host can publish.
+Private rooms allow only the host and usernames explicitly invited by the host.
+Private-room invite endpoint:
+  POST /api/live/rooms/{roomName}/invite with form field username=...
+Create room:
+  POST /api/live/rooms with form fields title=... and visibility=PUBLIC or PRIVATE
+Join token:
+  POST /api/live/rooms/{roomName}/token
+End room:
+  POST /api/live/rooms/{roomName}/end (host only)
+
+5. LiveKit network deployment
+For production, use HTTPS/WSS with a trusted TLS certificate and configure UDP/TCP/TURN connectivity.
+LiveKit's self-hosted deployment requires public networking for WebRTC media; see:
+https://docs.livekit.io/transport/self-hosting/deployment/
+https://docs.livekit.io/transport/self-hosting/ports-firewall/
+
+6. Features in this delivery
+- Source package renamed from com.kodbook to com.mdrhub.
+- Main application class renamed to MDRHuBApplication.
+- Maven artifact renamed to mdrhub.
+- Existing social features and uploaded reel files retained (target build output excluded).
+- Private one-to-one chat uses authenticated HTTP session handshake + STOMP user queues.
+- Public and private LiveKit room metadata, invite checks, and short-lived token issuing endpoints.
+- Basic Live page that connects to LiveKit from the browser.
+
+Important:
+This is the first integration pass, not a claim that every advanced media feature is complete.
+Music catalog/licensing, lyric synchronization, image/video filter editing, camera capture on post/reel composers,
+live recording/egress, and large-scale production moderation need separate implementation and testing.
+Live streaming requires a configured and reachable LiveKit service; the Spring Boot app alone is not a media server.

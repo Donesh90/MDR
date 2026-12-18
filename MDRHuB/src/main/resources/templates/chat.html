@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MDRHuB | Private Chat</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f8fafc;font-family:Arial,sans-serif}
+nav{height:62px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;background:#151c33}
+nav a{color:#c4b5fd;text-decoration:none;font-weight:bold}.wrap{max-width:1200px;height:calc(100vh - 90px);margin:14px auto;display:flex;background:#151c33;border:1px solid #303957;border-radius:16px;overflow:hidden}
+.users{width:280px;overflow:auto;border-right:1px solid #303957}.users h3{padding:16px}.users a{display:block;padding:15px;color:white;text-decoration:none;border-top:1px solid #29334c}.users a:hover{background:#28345a}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}.head{padding:18px;border-bottom:1px solid #303957}.messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:72%;padding:11px 14px;border-radius:14px;overflow-wrap:anywhere}.mine{align-self:flex-end;background:#6d43d8}.theirs{align-self:flex-start;background:#28334d}.time{display:block;text-align:right;font-size:10px;color:#ddd;margin-top:4px}
+form{display:flex;gap:10px;padding:15px;border-top:1px solid #303957}input{flex:1;min-width:0;padding:13px;border-radius:24px;border:1px solid #394563;background:#0d1428;color:white}button{border:0;border-radius:24px;background:#7c3aed;color:white;padding:0 22px;cursor:pointer}
+@media(max-width:650px){.users{width:110px}.users a{font-size:12px;padding:12px 5px}.bubble{max-width:88%}}
+</style>
+</head>
+<body th:attr="data-current=${currentUsername}">
+<nav><a href="/goHome">MDRHuB</a><a href="/live">Live</a></nav>
+<div class="wrap">
+<aside class="users"><h3>Chats</h3><a th:each="u:${users}" th:href="@{/chat(user=${u.username})}" th:text="${u.username}"></a></aside>
+<main class="main">
+<div class="head"><strong id="chatTitle">Select a user to chat</strong></div>
+<div class="messages" id="messages"><p>Choose a user from the left.</p></div>
+<form id="sendForm"><input id="message" maxlength="4000" placeholder="Type a message..." autocomplete="off"><button>Send</button></form>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+<script>
+const current=document.body.dataset.current;
+const params=new URLSearchParams(location.search);
+const selected=params.get('user');
+const list=document.getElementById('messages');
+const title=document.getElementById('chatTitle');
+const form=document.getElementById('sendForm');
+const input=document.getElementById('message');
+let client;
+function render(m){if(!selected||!((m.sender===selected&&m.receiver===current)||(m.sender===current&&m.receiver===selected)))return;
+ if(list.querySelector('p'))list.innerHTML='';
+ const b=document.createElement('div');b.className='bubble '+(m.sender===current?'mine':'theirs');
+ const t=document.createElement('div');t.textContent=m.content;b.appendChild(t);
+ const tm=document.createElement('span');tm.className='time';tm.textContent=m.sentAt?new Date(m.sentAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';b.appendChild(tm);list.appendChild(b);list.scrollTop=list.scrollHeight;}
+async function history(){if(!selected){form.style.display='none';return;}title.textContent=selected;const r=await fetch('/api/chat/history/'+encodeURIComponent(selected));if(!r.ok){list.textContent='Unable to load history';return;}const ms=await r.json();list.innerHTML='';ms.forEach(render);if(!ms.length)list.textContent='Start your conversation.';}
+if(selected){history();const socket=new SockJS('/ws');client=StompJs.Stomp.over(socket);client.debug=null;client.connect({},()=>client.subscribe('/user/queue/messages',m=>render(JSON.parse(m.body))));}
+form.addEventListener('submit',e=>{e.preventDefault();const content=input.value.trim();if(!selected||!content||!client||!client.connected)return;client.send('/app/chat.send',{},JSON.stringify({receiver:selected,content}));input.value='';});
+</script>
+</body></html>

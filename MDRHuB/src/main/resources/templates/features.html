@@ -1,0 +1,867 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+
+ <title>MDRHuB | Explore Features</title>
+
+ <link rel="stylesheet"
+       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+ <style>
+  * {
+      box-sizing: border-box;
+  }
+
+  body {
+      margin: 0;
+      font-family: Segoe UI, Arial, sans-serif;
+      color: #eef2ff;
+      background:
+          radial-gradient(circle at 10% 10%, #263b70, transparent 35%),
+          radial-gradient(circle at 90% 80%, #512b70, transparent 35%),
+          linear-gradient(135deg, #080d1c, #111a32, #101024);
+      background-attachment: fixed;
+  }
+
+  nav {
+      width: 94%;
+      margin: 18px auto;
+      padding: 15px 22px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: #ffffff12;
+      border: 1px solid #ffffff25;
+      border-radius: 16px;
+      backdrop-filter: blur(16px);
+  }
+
+  nav strong {
+      font-size: 22px;
+      color: #8bd3ff;
+      margin-right: auto;
+  }
+
+  nav a {
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 9px 12px;
+      border-radius: 9px;
+  }
+
+  nav a:hover {
+      background: #5145cd;
+  }
+
+  main {
+      width: 94%;
+      max-width: 1100px;
+      margin: 24px auto;
+  }
+
+  .hero, .panel {
+      background: #ffffff0d;
+      border: 1px solid #ffffff20;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 32px #0003;
+  }
+
+  .hero h1 {
+      margin: 0 0 8px;
+      color: #9bdcff;
+  }
+
+  .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+  }
+
+  .panel h2 {
+      color: #a5d8ff;
+      margin-top: 0;
+  }
+
+  .muted {
+      color: #aab6ce;
+      font-size: 13px;
+  }
+
+  input, textarea, select {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid #ffffff30;
+      background: #101a30;
+      color: #fff;
+      margin: 6px 0 10px;
+  }
+
+  input[type="file"] {
+      padding: 10px;
+  }
+
+  input[type="radio"] {
+      width: auto;
+      margin-right: 8px;
+  }
+
+  .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 15px;
+      background: linear-gradient(135deg, #2563eb, #9333ea);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .3s;
+  }
+
+  .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px #9333ea55;
+  }
+
+  .item {
+      padding: 12px;
+      margin: 9px 0;
+      background: #ffffff0c;
+      border: 1px solid #ffffff15;
+      border-radius: 12px;
+  }
+
+  .story {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      width: 112px;
+      margin: 6px;
+      text-align: center;
+      vertical-align: top;
+  }
+
+  .story img {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      object-fit: cover;
+      padding: 3px;
+      border: 3px solid #bd5cff;
+  }
+
+  .story span {
+      font-size: 12px;
+      margin-top: 6px;
+      overflow-wrap: anywhere;
+  }
+
+  .media {
+      width: 100%;
+      max-height: 330px;
+      object-fit: contain;
+      background: #050914;
+      border-radius: 12px;
+  }
+
+  .notice {
+      padding: 10px;
+      border-radius: 9px;
+      background: #2563eb30;
+      margin: 8px 0;
+  }
+
+  .error {
+      background: #be123c55;
+      padding: 10px;
+      border-radius: 9px;
+      margin: 10px 0;
+  }
+
+  .success {
+      background: #16a34a33;
+      padding: 10px;
+      border-radius: 9px;
+      margin: 10px 0;
+  }
+
+  .poll-option {
+      display: block;
+      padding: 9px;
+      margin: 7px 0;
+      background: #ffffff0b;
+      border-radius: 9px;
+  }
+
+  .chat-log {
+      height: 230px;
+      overflow: auto;
+      padding: 10px;
+      background: #080e1d;
+      border-radius: 10px;
+      margin: 10px 0;
+  }
+
+  .chat-msg {
+      padding: 7px 10px;
+      margin: 6px 0;
+      background: #263b70;
+      border-radius: 9px;
+      max-width: 90%;
+      overflow-wrap: anywhere;
+  }
+
+  .right {
+      margin-left: auto;
+      background: #5b21b6;
+  }
+
+  .inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+  }
+
+  .inline > * {
+      flex: 1;
+  }
+
+  .reel-card {
+      padding: 12px;
+      background: #ffffff0c;
+      border: 1px solid #ffffff15;
+      border-radius: 12px;
+  }
+
+  .reel-card video {
+      width: 100%;
+      max-height: 420px;
+      object-fit: contain;
+      background: #050914;
+      border-radius: 12px;
+  }
+
+  @media(max-width: 600px) {
+      nav {
+          justify-content: center;
+      }
+
+      nav strong {
+          width: 100%;
+          text-align: center;
+      }
+
+      .inline {
+          flex-wrap: wrap;
+      }
+  }
+ </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+
+ <strong>
+  <i class="fa-solid fa-book-open"></i>
+  MDRHuB
+ </strong>
+
+ <a href="/goHome">
+  <i class="fa fa-house"></i> Home
+ </a>
+
+ <a href="/features">
+  <i class="fa fa-compass"></i> Features
+ </a>
+ <a href="/chat"><i class="fa fa-comments"></i> Chat</a>
+ <a href="/live"><i class="fa fa-video"></i> Live</a>
+
+ <a href="/notifications">
+  <i class="fa fa-bell"></i> Notifications
+  <span th:text="${unreadCount}">0</span>
+ </a>
+
+ <a href="/openMyProfile">
+  <i class="fa fa-user"></i> Profile
+ </a>
+
+ <a href="/logout">
+  <i class="fa fa-sign-out-alt"></i> Logout
+ </a>
+
+</nav>
+
+<main>
+
+ <!-- HERO -->
+ <div class="hero">
+
+  <h1>
+   <i class="fa-solid fa-compass"></i>
+   Explore MDRHuB
+  </h1>
+
+  <p class="muted">
+   Discover people, share stories, vote in polls,
+   chat and watch reels.
+  </p>
+
+  <div th:if="${error}"
+       class="error"
+       th:text="${error}">
+  </div>
+
+  <div th:if="${success}"
+       class="success"
+       th:text="${success}">
+  </div>
+
+ </div>
+
+
+ <!-- 1. SEARCH USERS AND 2. FOLLOW / UNFOLLOW -->
+ <section class="panel" id="search">
+
+  <h2>
+   <i class="fa fa-magnifying-glass"></i>
+   1. Search Users & 2. Follow / Unfollow
+  </h2>
+
+  <form action="/features" method="get" class="inline">
+
+   <input name="q"
+          th:value="${query}"
+          placeholder="Search by username...">
+
+   <button class="btn" type="submit">
+    <i class="fa fa-search"></i> Search
+   </button>
+
+  </form>
+
+  <div th:if="${searchResults != null}">
+
+   <div class="item"
+        th:each="person : ${searchResults}"
+        th:if="${person.id != me.id}">
+
+    <strong th:text="${person.username}">
+     username
+    </strong>
+
+    <span class="muted"
+          th:text="${person.city}">
+                </span>
+
+    <form action="/followUser"
+          method="post"
+          style="display:inline;margin-left:12px">
+
+     <input type="hidden"
+            name="username"
+            th:value="${person.username}">
+
+     <button class="btn" type="submit">
+      Follow / Unfollow
+     </button>
+
+    </form>
+
+    <form action="/visitProfile"
+          method="post"
+          style="display:inline">
+
+     <input type="hidden"
+            name="profileName"
+            th:value="${person.username}">
+
+     <button class="btn" type="submit">
+      View Profile
+     </button>
+
+    </form>
+
+   </div>
+
+   <p class="muted"
+      th:if="${query != null and !#strings.isEmpty(query) and #lists.isEmpty(searchResults)}">
+
+    No users found.
+
+   </p>
+
+  </div>
+
+ </section>
+
+
+ <!-- 4. STORIES -->
+ <section class="panel" id="stories">
+
+  <h2>
+   <i class="fa fa-circle-play"></i>
+   4. Stories (24 hours)
+  </h2>
+
+  <form action="/stories/create"
+        method="post"
+        enctype="multipart/form-data">
+
+   <input type="file"
+          name="media"
+          accept="image/png,image/jpeg,image/gif,image/webp"
+          required>
+
+   <button class="btn" type="submit">
+    <i class="fa fa-upload"></i> Upload Story
+   </button>
+
+  </form>
+
+  <div th:each="story : ${stories}"
+       class="story">
+
+   <img th:src="@{/media/story/{id}(id=${story.id})}"
+        alt="Story">
+
+   <span th:text="${story.user.username}">
+                username
+            </span>
+
+  </div>
+
+  <p class="muted"
+     th:if="${#lists.isEmpty(stories)}">
+
+   No active stories yet.
+
+  </p>
+
+ </section>
+
+
+ <!-- 3. NOTIFICATIONS -->
+ <section class="panel" id="notifications">
+
+  <h2>
+   <i class="fa fa-bell"></i>
+   3. Notifications
+  </h2>
+
+  <div th:each="n : ${notifications}"
+       class="notice">
+
+   <strong th:text="${n.actor != null ? n.actor.username : 'MDRHuB'}">
+    User
+   </strong>
+
+   <span th:text="${n.message}">
+                activity
+            </span>
+
+   <small class="muted"
+          th:text="${n.createdAt}">
+   </small>
+
+  </div>
+
+  <p class="muted"
+     th:if="${#lists.isEmpty(notifications)}">
+
+   No notifications yet.
+
+  </p>
+
+ </section>
+
+
+ <!-- 5. POLLS -->
+ <section class="panel" id="polls">
+
+  <h2>
+   <i class="fa fa-square-poll-vertical"></i>
+   5. Polls
+  </h2>
+
+  <form action="/polls/create" method="post">
+
+   <input name="question"
+          maxlength="500"
+          placeholder="Ask a question..."
+          required>
+
+   <input name="option"
+          placeholder="Option 1"
+          required>
+
+   <input name="option"
+          placeholder="Option 2"
+          required>
+
+   <input name="option"
+          placeholder="Option 3 (optional)">
+
+   <input name="option"
+          placeholder="Option 4 (optional)">
+
+   <button class="btn" type="submit">
+    <i class="fa fa-plus"></i> Create Poll
+   </button>
+
+  </form>
+
+  <div th:each="poll : ${polls}"
+       class="item">
+
+   <strong th:text="${poll.question}">
+    Question
+   </strong>
+
+   <p class="muted">
+    By
+    <span th:text="${poll.user.username}"></span>
+   </p>
+
+   <form action="/polls/vote" method="post">
+
+    <input type="hidden"
+           name="pollId"
+           th:value="${poll.id}">
+
+    <label class="poll-option"
+           th:each="option,stat : ${poll.options}">
+
+     <input type="radio"
+            name="optionIndex"
+            th:value="${stat.index}"
+            required>
+
+     <span th:text="${option}"></span>
+
+     <small class="muted"
+            th:text="${optionCounts[poll.id][stat.index]} + ' votes'">
+     </small>
+
+    </label>
+
+    <button class="btn" type="submit">
+     <i class="fa fa-check"></i> Vote
+    </button>
+
+   </form>
+
+  </div>
+
+  <p class="muted"
+     th:if="${#lists.isEmpty(polls)}">
+
+   No polls yet. Create the first one!
+
+  </p>
+
+ </section>
+
+
+ <!-- 6. REAL-TIME CHAT -->
+ <section class="panel" id="chat">
+
+  <h2>
+   <i class="fa fa-comments"></i>
+   6. Real-time Chat
+  </h2>
+
+  <p class="muted">
+   Enter a MDRHuB username to start a private conversation.
+  </p>
+
+  <input id="chatUser"
+         placeholder="Recipient username">
+
+  <div class="chat-log" id="chatLog">
+  </div>
+
+  <div class="inline">
+
+   <input id="chatText"
+          placeholder="Write a message...">
+
+   <button class="btn"
+           type="button"
+           onclick="sendChat()">
+
+    <i class="fa fa-paper-plane"></i> Send
+
+   </button>
+
+  </div>
+
+  <p class="muted" id="chatStatus">
+   Chat uses a WebSocket connection when available.
+  </p>
+
+ </section>
+
+
+ <!-- 7. REELS -->
+ <section class="panel" id="reels">
+
+  <h2>
+   <i class="fa fa-clapperboard"></i>
+   7. Reels / Short Videos
+  </h2>
+
+  <form action="/reels/create"
+        method="post"
+        enctype="multipart/form-data">
+
+   <input type="text"
+          name="caption"
+          placeholder="Video caption">
+
+   <input type="file"
+          name="video"
+          accept="video/mp4,video/webm,video/quicktime"
+          required>
+
+   <button class="btn" type="submit">
+    <i class="fa fa-upload"></i> Upload Reel
+   </button>
+
+   <p class="muted">
+    Maximum video size: 100 MB.
+   </p>
+
+  </form>
+
+  <div class="grid">
+
+   <div class="reel-card"
+        th:each="reel : ${reels}">
+
+    <!-- UPDATED VIDEO PLAYER -->
+    <video controls preload="metadata">
+
+     <source
+             th:src="@{/media/reel/{id}(id=${reel.id})}"
+             th:type="${reel.contentType}">
+
+     Your browser does not support video playback.
+
+    </video>
+
+    <p th:text="${reel.caption}">
+     Reel caption
+    </p>
+
+    <small class="muted"
+           th:text="${reel.user.username}">
+    </small>
+
+   </div>
+
+  </div>
+
+  <p class="muted"
+     th:if="${#lists.isEmpty(reels)}">
+
+   No reels uploaded yet.
+
+  </p>
+
+ </section>
+
+</main>
+
+
+<!-- CHAT LIBRARIES -->
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+
+<!-- CHAT JAVASCRIPT -->
+<script th:inline="javascript">
+
+ let stompClient = null;
+ let subscribedUser = null;
+
+ const currentUsername = /*[[${session.username}]]*/ '';
+
+ function appendMessage(sender, content) {
+
+     const log = document.getElementById('chatLog');
+
+     const div = document.createElement('div');
+
+     div.className = 'chat-msg' +
+         (sender === currentUsername ? ' right' : '');
+
+     div.textContent = sender + ': ' + content;
+
+     log.appendChild(div);
+
+     log.scrollTop = log.scrollHeight;
+ }
+
+
+ function connectChat() {
+
+     if (typeof SockJS === 'undefined' ||
+         typeof Stomp === 'undefined') {
+
+         document.getElementById('chatStatus').textContent =
+             'Chat libraries could not be loaded.';
+
+         return;
+     }
+
+     const socket = new SockJS('/ws');
+
+     stompClient = Stomp.over(socket);
+
+     stompClient.debug = null;
+
+     stompClient.connect({}, function () {
+
+         subscribedUser = currentUsername;
+
+         stompClient.subscribe(
+             '/topic/chat/' + subscribedUser,
+             function (message) {
+
+                 const x = JSON.parse(message.body);
+
+                 appendMessage(x.sender, x.content);
+
+             }
+         );
+
+         document.getElementById('chatStatus').textContent =
+             'Connected to chat.';
+
+     }, function () {
+
+         document.getElementById('chatStatus').textContent =
+             'Chat connection failed.';
+
+     });
+
+ }
+
+
+ async function loadHistory() {
+
+     const u = document.getElementById('chatUser').value.trim();
+
+     if (!u) {
+         return;
+     }
+
+     try {
+
+         const response = await fetch(
+             '/chat/history?username=' + encodeURIComponent(u)
+         );
+
+         if (!response.ok) {
+             throw new Error('Unable to load chat history.');
+         }
+
+         const data = await response.json();
+
+         document.getElementById('chatLog').innerHTML = '';
+
+         data.forEach(function (x) {
+
+             appendMessage(x.sender, x.content);
+
+         });
+
+     } catch (error) {
+
+         document.getElementById('chatStatus').textContent =
+             error.message;
+
+     }
+
+ }
+
+
+ async function sendChat() {
+
+     const u = document.getElementById('chatUser').value.trim();
+
+     const box = document.getElementById('chatText');
+
+     const content = box.value.trim();
+
+     if (!u || !content) {
+         return;
+     }
+
+     const body = new URLSearchParams({
+         username: u,
+         content: content
+     });
+
+     try {
+
+         const response = await fetch('/chat/send', {
+             method: 'POST',
+             headers: {
+                 'Content-Type': 'application/x-www-form-urlencoded'
+             },
+             body: body
+         });
+
+         const result = await response.json();
+
+         if (result.success) {
+
+             box.value = '';
+
+         } else {
+
+             document.getElementById('chatStatus').textContent =
+                 result.error || 'Unable to send message.';
+
+         }
+
+     } catch (error) {
+
+         document.getElementById('chatStatus').textContent =
+             'Unable to send message.';
+
+     }
+
+ }
+
+
+ document.getElementById('chatUser')
+     .addEventListener('change', loadHistory);
+
+
+ document.getElementById('chatText')
+     .addEventListener('keydown', function (event) {
+
+         if (event.key === 'Enter') {
+             sendChat();
+         }
+
+     });
+
+
+ connectChat();
+
+</script>
+
+</body>
+</html>
